@@ -32,3 +32,15 @@ targets:
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: prod
+    # Target-level override: take the "orders" schema defined in schema.yml and,
+    # ONLY for prod, add a safety lock. Everything else (catalog_name, name) is
+    # inherited; this block just merges the extra setting on top.
+    resources:
+      schemas:
+        orders:
+          lifecycle:
+            # Block any deploy/destroy that would DELETE this schema in prod
+            # (which would drop its tables). The deploy fails instead. This is
+            # why we do NOT set it on dev: the demo uses "bundle destroy -t dev"
+            # to clean up personal copies.
+            prevent_destroy: true
