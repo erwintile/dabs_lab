@@ -1,17 +1,36 @@
 resources:
   jobs:
+    # Resource key for the job. In dev mode the displayed job name is also
+    # prefixed to "[dev <user>] ingest_orders_job" so each developer sees
+    # their own copy in the Workflows UI.
     ingest_orders_job:
       name: ingest_orders_job
+
+      # Never run two overlapping instances of this job at the same time.
       max_concurrent_runs: 1
+
+      # Scheduled run. In mode: development this schedule is automatically
+      # PAUSED, so personal copies never fire on their own. In production mode
+      # (dev_shared / prod) it is active and runs daily at 14:00 Vietnam time.
       schedule:
         quartz_cron_expression: "0 0 14 * * ?"
         timezone_id: Asia/Ho_Chi_Minh
-      parameters:
-        - name: catalog
-          default: ${var.catalog}
-        - name: schema
-          default: ${resources.schemas.bronze.name}
+
       tasks:
         - task_key: ingest_orders
           notebook_task:
-            notebook_path: ../src/ingest_orders.ipynb
+            # Path is relative to this YAML file. The notebook is uploaded to
+            # the target's folder on deploy and run from there.
+            notebook_path: ../src/hello_world.ipynb
+
+            # Values passed INTO the notebook at runtime. The notebook reads
+            # them with dbutils.widgets.get("catalog") / ("schema").
+            # WHY: the notebook stays identical everywhere; only these two
+            # values change per target, so each deploy writes to the right place.
+            base_parameters:
+              # Resolves to dev / dev_shared / prod (from ${var.catalog}).
+              catalog: ${var.catalog}
+              # Resolves to the DEPLOYED schema name, including the dev prefix:
+              # "dev_<user>_orders" in dev, plain "orders" in dev_shared / prod.
+              # So devA's run writes to dev_<devA>_orders, devB's to its own.
+              schema: ${resources.schemas.orders.name}
