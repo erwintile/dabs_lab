@@ -1,15 +1,18 @@
-# resources:
-#   schemas:
-#     bronze:
-#       catalog_name: ${resources.catalogs.main.name}
-#       name: ${var.schema_name}
-#       comment: Bronze layer for the orders demo. Managed by Databricks Asset Bundle dab_orders_demo.
-
 resources:
   schemas:
-    bronze:
-      catalog_name: ${resources.catalogs.main.name}
-      name: bronze
+    # "orders" is the RESOURCE KEY (how the bundle refers to this schema
+    # internally, e.g. in ${resources.schemas.orders.name}). It is NOT the
+    # final schema name shown in Unity Catalog.
+    orders:
+      # Which catalog to create the schema in. ${var.catalog} is set per target
+      # in databricks.yml (dev / dev_shared / prod), so the SAME definition
+      # lands in a different catalog depending on which target you deploy.
+      catalog_name: ${var.catalog}
 
-    
-    
+      # The schema name. In mode: development (the "dev" target) the CLI
+      # automatically prefixes this, so devA gets "dev_<devA>_orders" and devB
+      # gets "dev_<devB>_orders" -> no collision between developers.
+      # In production mode (dev_shared / prod) there is no prefix: just "orders".
+      name: orders
+
+      comment: Orders schema for the demo. Managed by bundle dab_orders_demo.
