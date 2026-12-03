@@ -1,0 +1,65 @@
+# Name shown in the GitHub "Actions" tab.
+name: bundle
+
+# WHEN this workflow runs.
+on:
+  pull_request:          # when a PR is opened or updated...
+    branches: [dev, main]  # ...that targets the dev or main branch -> we only validate.
+  push:                  # when commits land on a branch (i.e. a PR was merged)...
+    branches: [dev, main]  # ...into dev or main -> we deploy.
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # JOB 1: validate only. Runs on every PR. Deploys nothing.
+  # Its job name "validate" is what branch protection requires to pass.
+  # ---------------------------------------------------------------------------
+  validate:
+    if: github.event_name == 'pull_request'   # only on PRs, not on merges
+    runs-on: ubuntu-latest                     # a fresh temporary Linux machine
+    environment: dev                           # use the "dev" environment's secrets
+    env:
+      # The Databricks CLI reads these automatically and signs in as sp-dev.
+      DATABRICKS_CLIENT_ID: ${{ secrets.SP_DEV_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.SP_DEV_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4              # copy the repo onto the machine
+      - uses: databricks/setup-cli@main        # install the Databricks CLI
+      # Check the bundle parses and resolves for every target. No deploy happens.
+      - run: databricks bundle validate -t dev_shared
+      - run: databricks bundle validate -t prod
+
+  # ---------------------------------------------------------------------------
+  # JOB 2: deploy the shared dev copy. Runs after a merge INTO dev.
+  # Signs in as sp-dev and deploys to the dev workspace (/Shared folder).
+  # ---------------------------------------------------------------------------
+  deploy_dev_shared:
+    # Only on a push (merge) whose target branch is exactly "dev".
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    environment: dev                           # dev environment -> sp-dev secrets
+    env:
+      DATABRICKS_CLIENT_ID: ${{ secrets.SP_DEV_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.SP_DEV_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle deploy -t dev_shared           # create/update the shared copy
+      - run: databricks bundle run -t dev_shared ingest_orders_job  # run the job, wait for result
+
+  # ---------------------------------------------------------------------------
+  # JOB 3: deploy production. Runs after a merge INTO main.
+  # Signs in as sp-prod. The "prod" environment holds a required reviewer,
+  # so this job PAUSES until a human approves it in the GitHub UI.
+  # ---------------------------------------------------------------------------
+  deploy_prod:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: prod                          # prod environment -> sp-prod secrets + approval gate
+    env:
+      DATABRICKS_CLIENT_ID: ${{ secrets.SP_PROD_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.SP_PROD_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle deploy -t prod                 # deploy to the prod workspace
+      - run: databricks bundle run -t prod ingest_orders_job   # run the prod job
