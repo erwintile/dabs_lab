@@ -24,9 +24,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4              # copy the repo onto the machine
       - uses: databricks/setup-cli@main        # install the Databricks CLI
-      # Check the bundle parses and resolves for every target. No deploy happens.
+      # Check the bundle parses and resolves. Uses sp-dev, so we validate the
+      # dev-workspace target only. Prod is validated at deploy time by sp-prod
+      # (deploy runs validate first), so we do NOT validate -t prod here with
+      # dev credentials -- sp-dev has no access to the prod workspace.
       - run: databricks bundle validate -t dev_shared
-      - run: databricks bundle validate -t prod
 
   # ---------------------------------------------------------------------------
   # JOB 2: deploy the shared dev copy. Runs after a merge INTO dev.
