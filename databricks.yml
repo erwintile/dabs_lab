@@ -24,6 +24,16 @@ targets:
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: dev_shared
+    # This one I want to protect the schema, because this place everyone work together
+    resources:
+      schemas:
+        orders:
+          lifecycle:
+            # Block any deploy/destroy that would DELETE this schema in dev_shared
+            # (which would drop its tables). The deploy fails instead. This is
+            # why we do NOT set it on dev: the demo uses "bundle destroy -t dev"
+            # to clean up personal copies.
+            prevent_destroy: true
 
   prod:
     mode: production
