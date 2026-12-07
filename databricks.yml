@@ -7,9 +7,6 @@ include:
 variables:
   catalog:
     description: Unity Catalog catalog to deploy.
-  schema_name:
-    description: Base name of the bronze schema.
-    default: bronze
 
 targets:
   dev:
@@ -20,7 +17,6 @@ targets:
     variables:
       catalog: dev
 
-
   dev_shared:
     mode: production
     workspace:
@@ -28,7 +24,19 @@ targets:
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: dev_shared
-      schema_name: bronze_shared
+    run_as:
+      # service_principal_name: <sp-dev application id>
+      service_principal_name: 0d07f219-03ee-4efa-b6b2-bc0e52bc4f25
+    # This one I want to protect the schema, because this place everyone work together
+    resources:
+      schemas:
+        orders:
+          lifecycle:
+            # Block any deploy/destroy that would DELETE this schema in dev_shared
+            # (which would drop its tables). The deploy fails instead. This is
+            # why we do NOT set it on dev: the demo uses "bundle destroy -t dev"
+            # to clean up personal copies.
+            prevent_destroy: true
 
   prod:
     mode: production
@@ -37,4 +45,15 @@ targets:
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: prod
-      schema_name: bronze_prod
+    # Target-level override: take the "orders" schema defined in schema.yml and,
+    # ONLY for prod, add a safety lock. Everything else (catalog_name, name) is
+    # inherited; this block just merges the extra setting on top.
+    resources:
+      schemas:
+        orders:
+          lifecycle:
+            # Block any deploy/destroy that would DELETE this schema in prod
+            # (which would drop its tables). The deploy fails instead. This is
+            # why we do NOT set it on dev: the demo uses "bundle destroy -t dev"
+            # to clean up personal copies.
+            prevent_destroy: true
