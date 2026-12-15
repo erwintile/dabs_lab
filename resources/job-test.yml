@@ -1,0 +1,12 @@
+resources:
+  jobs:
+    job_test:
+      name: job-test
+      tasks:
+        - task_key: task-test
+          notebook_task:
+            notebook_path: ../src/nb-test.ipynb
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
