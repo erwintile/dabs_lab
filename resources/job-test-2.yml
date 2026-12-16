@@ -11,7 +11,7 @@ resources:
           depends_on:
             - task_key: task-test-2
           notebook_task:
-            notebook_path: ../src/A_folder/nb-test.ipynb
+            notebook_path: ../src/nb-test.ipynb
             source: WORKSPACE
       queue:
         enabled: true
