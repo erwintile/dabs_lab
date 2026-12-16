@@ -15,6 +15,4 @@ resources:
             source: WORKSPACE
       queue:
         enabled: true
-      run_as:
-        service_principal_name: 0d07f219-03ee-4efa-b6b2-bc0e52bc4f25
       performance_target: PERFORMANCE_OPTIMIZED
