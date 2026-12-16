@@ -7,6 +7,14 @@ resources:
           notebook_task:
             notebook_path: ../src/A_folder/nb-test-2.ipynb
             source: WORKSPACE
+        - task_key: task-test-2-add
+          depends_on:
+            - task_key: task-test-2
+          notebook_task:
+            notebook_path: ../src/A_folder/nb-test.ipynb
+            source: WORKSPACE
       queue:
         enabled: true
+      run_as:
+        service_principal_name: 0d07f219-03ee-4efa-b6b2-bc0e52bc4f25
       performance_target: PERFORMANCE_OPTIMIZED
