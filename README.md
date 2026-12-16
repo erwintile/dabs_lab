@@ -1,9 +1,8 @@
 # dab_orders_demo
 
 A Databricks Asset Bundle (DAB) demo: **one** notebook and **one** job, deployed to
-**three targets** across **two** Azure Databricks workspaces that share one Unity Catalog
-metastore. The job runs `src/hello_world.ipynb`, which writes demo orders into
-`<catalog>.<schema>.orders`.
+**2 targets** across **two** Azure Databricks workspaces that share one Unity Catalog
+metastore. The job runs `src/nb-test.ipynb`, which simply print hello world
 
 The point of the demo is the **development cycle**, not the code:
 how two developers work in isolation, how changes are promoted dev → prod,
@@ -26,18 +25,10 @@ and how the bundle state decides what gets created, updated, or deleted.
 
 ## Targets
 
-| Target | Workspace | Folder | Mode | `var.catalog` | Deployed by |
+| Target | Workspace | Folder | Mode | Deployed by |
 |---|---|---|---|---|---|
-| `dev` | dev | `/Users/<you>/.bundle/...` | development | `dev` | **Developer, by hand** (`bundle deploy -t dev`) |
-| `dev_shared` | dev | `/Workspace/Shared/.bundle/...` | production | `dev_shared` | **Actions as `sp-dev`** on merge to `dev` |
-| `prod` | prod | `/Workspace/Shared/.bundle/...` | production | `prod` | **Actions as `sp-prod`** on merge to `main` (after approval) |
-
-**Why `mode: development` matters** (the `dev` target only):
-- Job and schema names are **prefixed per user** → `dev_<user>_orders`,
-  `[dev <user>] ingest_orders_job`. Two developers never collide.
-- The schedule is **paused** automatically, so personal copies never fire on their own.
-
-In `production` mode (`dev_shared`, `prod`) there is **no prefix** and the schedule is live.
+| `dev` | dev | `/Workspace/Shared/.bundle/...` | production | **Actions as `sp-dev`** on merge to `dev` |
+| `prod` | prod | `/Workspace/Shared/.bundle/...` | production | **Actions as `sp-prod`** on merge to `main` (after approval) |
 
 ---
 
@@ -46,18 +37,9 @@ In `production` mode (`dev_shared`, `prod`) there is **no prefix** and the sched
 Everything under `resources:` is created and owned by the bundle. Catalogs are **not**.
 
 | Object | In the bundle? | File | Notes |
-|---|---|---|---|
-| Catalog | ❌ No | — | Created once by an admin. A catalog name is fixed per metastore and is **not** prefixed in dev mode, so if the bundle created it every developer's `-t dev` deploy would collide (`CATALOG_ALREADY_EXISTS`). |
-| Schema `orders` | ✅ Yes | `resources/schema.yml` | `catalog_name: ${var.catalog}`, so the same definition lands in a different catalog per target. `prevent_destroy: true` added for **prod only** (target override in `databricks.yml`). |
-| Job `ingest_orders_job` | ✅ Yes | `resources/ingest_orders_job.yml` | Passes `catalog` and `schema` into the notebook as `base_parameters`, so the notebook is identical everywhere. |
+| Job `job-test` | ✅ Yes | `resources/job-test.yml` | Store config of job-test that created from UI before |
 
-The notebook reads the parameters:
-
-```python
-dbutils.widgets.text("catalog", "")
-dbutils.widgets.text("schema", "")
-catalog = dbutils.widgets.get("catalog")
-schema  = dbutils.widgets.get("schema")
+The notebook `nb-test.ipynb` only print 'hello world'
 ```
 
 ---
@@ -66,10 +48,10 @@ schema  = dbutils.widgets.get("schema")
 
 ```
 feature/<dev>  →  PR  →  dev  →  PR (+ approval)  →  main
-   personal           dev_shared                      prod
+ git folder              dev                         prod
 ```
 
-- `feature/<dev>` → each developer's personal copy (`bundle deploy -t dev`, by hand).
+- `feature/<dev>` → each developer's personal git folder point to the feature branch they are developing.
 - `dev` → the shared copy in the dev workspace (`dev_shared`), deployed by `sp-dev` on merge.
 - `main` → prod, deployed by `sp-prod` on merge, **behind a GitHub Environments approval gate**.
 
@@ -79,29 +61,38 @@ Actions handles every deploy after a merge.
 
 ---
 
-## Developer workflow (the personal loop)
+## Development flow (UI-first)
 
-One developer initializes the repo; the other clones it and works from there.
+1. In your Repos folder, create a Git folder pointing to `feature/<name>`.
+2. Write `src/nb-test.ipynb` in the Git folder, test it, then commit and push.
+3. Open a PR `feature/<name>` → `dev`. CI validates and deploys the notebook to
+   `/Workspace/Shared/.bundle/dab_orders_demo/dev/files/src`. Merge.
+4. In the dev workspace UI, create `job-test` pointing at the deployed notebook.
+   Run it until it succeeds.
+5. Copy yml config of `job-test`, create `resources/job-test.yml` and paste into .yml file.
+Adjust notebook_path to be relative -> ../src/nb-test.ipynb
 
-```bash
-git clone <repo-url> && cd dab-orders-demo
-git checkout dev && git pull
-git checkout -b feature/<name>
+6. Commit `resources/job-test.yml`, push, and open a PR `feature/<name>` → `dev`.
+   Merge. CI deploys dev, and a new job is created.
+7. Now there will be 2 duplicated job-test job, one created on UI (owner = yourself) and the new one created by CI (owner = sp-dev)
+Verify the new one run success with notebook_path pointing to the shared folder, then remove the one with owner = yourself.
+8. After this step, confirm notebook + job on dev is working properly
+9. Open a PR `dev` → `main`. Merge, then approve the `prod` environment.
+   CI deploys prod, which creates the job there with `sp-prod` as the run identity.
 
-databricks auth login --host <dev-workspace-host> --profile devA   # once, as yourself
-databricks bundle validate -t dev --profile devA
-databricks bundle deploy   -t dev --profile devA                   # your own prefixed copy
-databricks bundle run      -t dev --profile devA ingest_orders_job
+## Changing the job
 
-git add . && git commit -m "..." && git push -u origin feature/<name>
-# open PR: feature/<name> -> dev
-```
+Edits go through the UI first, then back into code:
+E.g: Add 1 more job
+1. Add task in job-test, edit and test the job in the dev UI.
+2. Copy the new yml config, paste again in resources/job-test.yml in git folder
+3. Check that `notebook_path` is still `../src/nb-test.ipynb`, change if needed
+4. Commit, then PR `feature/<name>` → `dev` → `main` (check changes)
+5. By default, if we don't change resource-key, then this only consider as updating the job, the job-test already exists in dev + prod will be update (not delete then recreate)
 
-- Developers **never** deploy `dev_shared` or `prod` by hand — Actions owns those states.
-  If you deploy `dev_shared` manually once, run `bundle destroy -t dev_shared` before the
-  first CI run, or `sp-dev` will hit ownership errors.
-- `bundle destroy` is for **`dev` only**. Never run it against `prod`
-  (`prevent_destroy` on the prod schema is the backstop).
+**Warnings**
+- Notebooks: Never edit the deployed copy under /Workspace/Shared/.bundle/. Edit src/nb-test.ipynb in the Git folder, then deploy. Changes made on the deployed copy are overwritten on the next deploy.
+- Jobs: You can edit job-test in the dev UI to test changes, but copy the final config back to resources/job-test.yml and commit it. Otherwise the next deploy overwrites the UI change.
 
 ---
 
@@ -125,19 +116,6 @@ Branch protection:
 ## Prerequisites (admin, one-time)
 
 1. Two Unity Catalog–enabled workspaces (dev, prod) on the same metastore.
-2. Storage credential + external location covering each catalog's storage root.
-3. Catalogs created with storage roots:
-   ```sql
-   CREATE CATALOG dev        MANAGED LOCATION 'abfss://.../dev';
-   CREATE CATALOG dev_shared MANAGED LOCATION 'abfss://.../dev_shared';
-   CREATE CATALOG prod       MANAGED LOCATION 'abfss://.../prod';
-   ```
-4. Service principals `sp-dev` (dev) and `sp-prod` (prod), each with workspace access,
+2. Service principals `sp-dev` (dev) and `sp-prod` (prod), each with workspace access,
    serverless jobs compute, and an OAuth secret.
-5. Grants (no human group gets `CREATE SCHEMA` on `prod`):
-   ```sql
-   GRANT USE CATALOG, CREATE SCHEMA ON CATALOG dev        TO `<dev-group>`;
-   GRANT USE CATALOG, CREATE SCHEMA ON CATALOG dev_shared TO `sp-dev`;
-   GRANT USE CATALOG, CREATE SCHEMA ON CATALOG prod       TO `sp-prod`;
-   ```
-6. GitHub repo secrets for `sp-dev` and `sp-prod`, plus a `prod` Environment with a required reviewer.
+3. GitHub repo secrets for `sp-dev` and `sp-prod`, plus a `prod` Environment with a required reviewer.
