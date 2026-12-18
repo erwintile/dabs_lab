@@ -5,7 +5,7 @@ resources:
       tasks:
         - task_key: task1
           notebook_task:
-            notebook_path: ../src/task1
+            notebook_path: ../src/task1.ipynb
             source: WORKSPACE
       queue:
         enabled: true
