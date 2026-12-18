@@ -7,6 +7,7 @@ include:
 targets:
   dev:  
     mode: production
+    default: true
     workspace:
       host: https://adb-7405606071868680.0.azuredatabricks.net
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
