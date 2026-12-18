@@ -9,7 +9,7 @@ on:
 jobs:
   # Runs on every PR. Deploys nothing.
   validate_dev_pr:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.base_ref == 'dev'
     runs-on: ubuntu-latest
     environment: dev
     env:
@@ -21,7 +21,7 @@ jobs:
       - run: databricks bundle validate -t dev
         
   validate_prod_pr:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
     runs-on: ubuntu-latest
     environment: prod
     env:
