@@ -1,0 +1,12 @@
+resources:
+  jobs:
+    job_tile_test1:
+      name: job-tile-test1
+      tasks:
+        - task_key: task1
+          notebook_task:
+            notebook_path: ../src/task1
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
