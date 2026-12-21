@@ -1,0 +1,26 @@
+resources:
+  jobs:
+    test2:
+      name: test2
+      tasks:
+        - task_key: test2
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/src/task1
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      git_source:
+        git_branch: feature/dev-tile-job-run
+        git_provider: gitHub
+        git_url: https://github.com/erwintile/dabs_lab.git
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}
