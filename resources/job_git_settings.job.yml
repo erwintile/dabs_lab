@@ -1,0 +1,30 @@
+resources:
+  jobs:
+    job_git_settings:
+      name: job-git-settings
+      tasks:
+        - task_key: RunNB
+          disabled: false
+          email_notifications: {}
+          environment_key: Default
+          notebook_task:
+            notebook_path: src/task3.ipynb
+            source: GIT
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      environments:
+        - environment_key: Default
+          spec:
+            environment_version: "6"
+      git_source:
+        git_branch: feature/dev-tile-job-run
+        git_provider: gitHub
+        git_url: https://github.com/erwintile/dabs_lab.git
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}
