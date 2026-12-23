@@ -26,3 +26,10 @@ resources:
           schedule:
             quartz_cron_expression: 34 0 9 * * ?
             timezone_id: Asia/Vientiane
+targets:
+  prod:
+    resources:
+      jobs:
+        job_config_schedule:
+          triggers:
+            pause_status: UNPAUSED
