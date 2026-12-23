@@ -52,6 +52,7 @@ jobs:
 
   # Runs after a merge into main. Pauses at the "prod" environment for approval.
   deploy_prod:
+    needs: validate_prod_pr
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: prod
