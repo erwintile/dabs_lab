@@ -4,6 +4,14 @@ bundle:
 include:
   - resources/*.yml
 
+
+variables:
+  job_pause_status:
+    description: Trigger pause status for job-test
+    default: PAUSED
+  job_performance_target:
+    default: STANDARD
+
 targets:
   dev:
     mode: production
@@ -11,12 +19,16 @@ targets:
     workspace:
       host: https://adb-7405606071868680.0.azuredatabricks.net
       root_path: /Workspace/Shared/.bundle/${bundle.name}
-    presets:
-      trigger_pause_status: PAUSED
+    # uses the defaults above
 
   prod:
     mode: production
     workspace:
       host: https://adb-7405616270532932.12.azuredatabricks.net/
       root_path: /Workspace/Shared/.bundle/${bundle.name}
-    
+    variables:
+      job_pause_status: UNPAUSED
+      job_performance_target: PERFORMANCE_OPTIMIZED
+
+
+
