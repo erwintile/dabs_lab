@@ -5,7 +5,7 @@ resources:
       tasks:
         - task_key: t1
           notebook_task:
-            notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/nb1
+            notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/src/nb_test_2
             source: WORKSPACE
       queue:
         enabled: true
