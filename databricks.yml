@@ -4,28 +4,6 @@ bundle:
 include:
   - resources/*.yml
 
-# Declare variables once here. Each job uses its own prefix (e.g. env_config_demo_*)
-# so jobs can be tuned independently. Defaults are the dev values.
-variables:
-  env_config_demo_spark_version:
-    description: Databricks Runtime version for env_config_demo
-    default: "15.4.x-scala2.12" # placeholder: use a runtime from your workspace
-  env_config_demo_node_type:
-    description: Node type for env_config_demo
-    default: "Standard_DS3_v2" # placeholder: use a node type from your workspace
-  env_config_demo_num_workers:
-    description: Worker count for env_config_demo job cluster
-    default: 1
-  env_config_demo_cron:
-    description: Quartz cron expression for env_config_demo schedule
-    default: "0 0 9 * * ?"
-  env_config_demo_timezone:
-    description: Timezone for env_config_demo schedule
-    default: "Asia/Ho_Chi_Minh" # assumption: confirm the timezone you want
-  env_config_demo_pause_status:
-    description: Schedule pause status for env_config_demo
-    default: PAUSED
-
 targets:
   dev:
     mode: production
@@ -40,6 +18,6 @@ targets:
       host: https://adb-7405616270532932.12.azuredatabricks.net/
       root_path: /Workspace/Shared/.bundle/${bundle.name}
     # Only values that differ from dev are set here.
-    variables:
-      env_config_demo_num_workers: 2
-      env_config_demo_pause_status: UNPAUSED
+    # variables:
+    #   env_config_demo_num_workers: 2
+    #   env_config_demo_pause_status: UNPAUSED
