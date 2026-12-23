@@ -22,14 +22,7 @@ resources:
             environment_version: "6"
       performance_target: PERFORMANCE_OPTIMIZED
       triggers:
-        - pause_status: PAUSED
+        - pause_status: ${var.job_config_schedule_pause_status}
           schedule:
-            quartz_cron_expression: 34 0 9 * * ?
-            timezone_id: Asia/Vientiane
-targets:
-  prod:
-    resources:
-      jobs:
-        job_config_schedule:
-          triggers:
-            pause_status: UNPAUSED
+            quartz_cron_expression: ${var.job_config_schedule_cron}
+            timezone_id: ${var.job_config_schedule_timezone}
