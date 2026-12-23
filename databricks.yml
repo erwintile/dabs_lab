@@ -4,19 +4,6 @@ bundle:
 include:
   - resources/*.yml
 
-# Declare variables once here. Each job uses its own prefix (e.g. env_config_demo_*)
-# so jobs can be tuned independently. Defaults are the dev values.
-variables:
-  job_config_schedule_cron:
-    description: Quartz cron expression for job_config_schedule
-    default: "0 0 9 * * ?"
-  job_config_schedule_timezone:
-    description: Timezone for job_config_schedule
-    default: "Asia/Ho_Chi_Minh"
-  job_config_schedule_pause_status:
-    description: Schedule pause status for job_config_schedule
-    default: PAUSED
-
 targets:
   dev:
     mode: production
@@ -24,12 +11,12 @@ targets:
     workspace:
       host: https://adb-7405606071868680.0.azuredatabricks.net
       root_path: /Workspace/Shared/.bundle/${bundle.name}
+    presets:
+      trigger_pause_status: PAUSED
 
   prod:
     mode: production
     workspace:
       host: https://adb-7405616270532932.12.azuredatabricks.net/
       root_path: /Workspace/Shared/.bundle/${bundle.name}
-    # Only values that differ from dev are set here.
-    variables:
-      job_config_schedule_pause_status: UNPAUSED
+    

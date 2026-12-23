@@ -1,0 +1,17 @@
+resources:
+  jobs:
+    t1:
+      name: t1
+      tasks:
+        - task_key: t1
+          notebook_task:
+            notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/nb1
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      triggers:
+        - pause_status: UNPAUSED
+          schedule:
+            quartz_cron_expression: 51 0 9 * * ?
+            timezone_id: Asia/Saigon
