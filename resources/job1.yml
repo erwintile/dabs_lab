@@ -10,8 +10,6 @@ resources:
       queue:
         enabled: true
       performance_target: PERFORMANCE_OPTIMIZED
-      triggers:
-        - pause_status: UNPAUSED
-          schedule:
-            quartz_cron_expression: 51 0 9 * * ?
-            timezone_id: Asia/Saigon
+      schedule:
+        quartz_cron_expression: 51 0 9 * * ?
+        timezone_id: Asia/Saigon
