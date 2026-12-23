@@ -3,13 +3,13 @@ resources:
     job_test_3:
       name: job-test-3
       tasks:
-        - task_key: task-test-3
+        - task_key: task-test-3-test
           notebook_task:
             notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/src/nb-test-3
             source: WORKSPACE
-        - task_key: task-test-3-ex
+        - task_key: task-test-3-ex-change-name
           depends_on:
-            - task_key: task-test-3
+            - task_key: task-test-3-test
           notebook_task:
             notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/src/task3
             source: WORKSPACE
