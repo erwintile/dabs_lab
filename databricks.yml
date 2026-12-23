@@ -11,13 +11,12 @@ targets:
     workspace:
       host: https://adb-7405606071868680.0.azuredatabricks.net
       root_path: /Workspace/Shared/.bundle/${bundle.name}
+    presets:
+      trigger_pause_status: PAUSED
 
   prod:
     mode: production
     workspace:
       host: https://adb-7405616270532932.12.azuredatabricks.net/
       root_path: /Workspace/Shared/.bundle/${bundle.name}
-    # Only values that differ from dev are set here.
-    # variables:
-    #   env_config_demo_num_workers: 2
-    #   env_config_demo_pause_status: UNPAUSED
+    
