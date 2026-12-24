@@ -21,8 +21,6 @@ targets:
       host: https://adb-7405607124911924.4.azuredatabricks.net/
       root_path: /Workspace/Shared/.bundle/${bundle.name}
     # uses the defaults above
-    variables:
-      num_workers: 2
     
 
   prod:
