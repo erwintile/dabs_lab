@@ -4,6 +4,9 @@ bundle:
 include:
   - resources/*.yml
 
+variables:
+  num_workers:
+    description: Number of workers for the job cluster per environment
 targets:
   dev:
     mode: production
@@ -13,10 +16,14 @@ targets:
       root_path: /Workspace/Shared/.bundle/${bundle.name}
     presets:
       trigger_pause_status: PAUSED
+    variables:
+      num_workers: 2
 
   prod:
     mode: production
     workspace:
       host: https://adb-7405616270532932.12.azuredatabricks.net/
       root_path: /Workspace/Shared/.bundle/${bundle.name}
+    variables:
+      num_workers: 4
     
