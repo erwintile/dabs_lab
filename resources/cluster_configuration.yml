@@ -1,0 +1,26 @@
+resources:
+  jobs:
+    cluster_configuration:
+      name: cluster_configuration
+      tasks:
+        - task_key: t1
+          notebook_task:
+            notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/src/nb1
+            source: WORKSPACE
+          job_cluster_key: ti_custom_job_cluster
+      job_clusters:
+        - job_cluster_key: ti_custom_job_cluster
+          new_cluster:
+            spark_version: 18.x-scala2.13
+            azure_attributes:
+              first_on_demand: 1
+              availability: SPOT_WITH_FALLBACK_AZURE
+              spot_bid_max_price: 100
+            node_type_id: Standard_DS3_v2
+            data_security_mode: DATA_SECURITY_MODE_STANDARD
+            runtime_engine: PHOTON
+            kind: CLASSIC_PREVIEW
+            is_single_node: false
+            num_workers: ${var.num_workers}
+      queue:
+        enabled: true
