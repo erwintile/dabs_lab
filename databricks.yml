@@ -21,6 +21,8 @@ targets:
       host: https://adb-7405607124911924.4.azuredatabricks.net/
       root_path: /Workspace/Shared/.bundle/${bundle.name}
     # uses the defaults above
+    variables:
+      num_workers: 2
     
 
   prod:
@@ -32,6 +34,3 @@ targets:
       job_pause_status: UNPAUSED
       job_performance_target: PERFORMANCE_OPTIMIZED
       num_workers: 4
-
-
-
