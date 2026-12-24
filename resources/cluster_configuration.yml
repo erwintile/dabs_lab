@@ -17,8 +17,7 @@ resources:
               availability: SPOT_WITH_FALLBACK_AZURE
               spot_bid_max_price: 100
             node_type_id: Standard_DS3_v2
-            policy_id: 00027FFE0D5FCA9D
-            data_security_mode: USER_ISOLATION
+            data_security_mode: DATA_SECURITY_MODE_STANDARD
             runtime_engine: PHOTON
             kind: CLASSIC_PREVIEW
             is_single_node: false
