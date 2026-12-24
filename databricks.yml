@@ -9,7 +9,7 @@ targets:
     mode: production
     default: true
     workspace:
-      host: https://adb-7405606071868680.0.azuredatabricks.net
+      host: https://adb-7405607124911924.4.azuredatabricks.net/
       root_path: /Workspace/Shared/.bundle/${bundle.name}
     presets:
       trigger_pause_status: PAUSED
