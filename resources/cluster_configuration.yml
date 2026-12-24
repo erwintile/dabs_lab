@@ -8,9 +8,30 @@ resources:
             notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/src/nb1
             source: WORKSPACE
           job_cluster_key: ti_custom_job_cluster
+        - task_key: t2
+          depends_on:
+            - task_key: t1
+          notebook_task:
+            notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/src/nb2
+            source: WORKSPACE
+          job_cluster_key: ti_custom_cluster_2
       job_clusters:
+        - job_cluster_key: ti_custom_cluster_2
+          new_cluster:
+            spark_version: 18.x-scala2.13
+            azure_attributes:
+              availability: SPOT_WITH_FALLBACK_AZURE
+            node_type_id: Standard_DS3_v2
+            data_security_mode: DATA_SECURITY_MODE_AUTO
+            runtime_engine: PHOTON
+            kind: CLASSIC_PREVIEW
+            is_single_node: false
+            autoscale:
+              min_workers: 2
+              max_workers: 4
         - job_cluster_key: ti_custom_job_cluster
           new_cluster:
+            cluster_name: ""
             spark_version: 18.x-scala2.13
             azure_attributes:
               first_on_demand: 1
@@ -21,6 +42,6 @@ resources:
             runtime_engine: PHOTON
             kind: CLASSIC_PREVIEW
             is_single_node: false
-            num_workers: ${var.num_workers}
+            num_workers: 2
       queue:
         enabled: true
