@@ -10,8 +10,6 @@ variables:
     default: PAUSED
   job_performance_target:
     default: STANDARD
-  num_workers:
-    description: Number of workers for the job cluster per environment
 
 targets:
   dev:
