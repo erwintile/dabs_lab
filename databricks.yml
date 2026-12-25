@@ -36,5 +36,5 @@ targets:
             - job_cluster_key: ti_custom_cluster_2
               new_cluster:
                 autoscale:
-                  min_workers: 4
-                  max_workers: 8
+                  min_workers: 2
+                  max_workers: 4
