@@ -62,3 +62,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@main
       - run: databricks bundle deploy -t prod
+      - run: pip install databricks-sdk
+      - name: Pause jobs listed in exclude.txt
+        env:
+          DATABRICKS_HOST: https://adb-7405616270532932.12.azuredatabricks.net
+        run: python scripts/pause_excluded_jobs.py
