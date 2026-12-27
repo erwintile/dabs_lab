@@ -9,9 +9,9 @@ resources:
             source: WORKSPACE
       queue:
         enabled: true
-      performance_target: ${var.job_performance_target}
+      performance_target: STANDARD
       triggers:
-        - pause_status: ${var.job_pause_status}
+        - pause_status: UNPAUSED
           periodic:
             interval: 1
             unit: DAYS
