@@ -3,7 +3,7 @@ bundle:
 
 include:
   - resources/*.yml
-
+  - targets/*.yml
 
 variables:
   job_pause_status:
