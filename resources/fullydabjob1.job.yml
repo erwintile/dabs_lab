@@ -1,0 +1,21 @@
+resources:
+  jobs:
+    fullydabjob1:
+      name: fullydabjob1
+      tasks:
+        - task_key: call_fullydab1_nb
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/fullydabjob1/fullydab1.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+      edit_mode: EDITABLE
+      email_notifications: {}
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}
