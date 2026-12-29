@@ -2,16 +2,16 @@ resources:
   jobs:
     job1:
       name: Job 1
-      task:
+      tasks:
         - task_key: task1
           notebook_task:
             notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/src/task1
             source: WORKSPACE
       queue:
         enabled: true
-      performance_target: ${var.job_performance_target
+      performance_target: ${var.job_performance_target}
       triggers:
-        - pause_status: ${var.job_pause_status
+        - pause_status: ${var.job_pause_status}
           periodic:
             interval: 1
             unit: DAYS

@@ -20,7 +20,7 @@ targets:
       host: https://adb-7405606071868680.0.azuredatabricks.net
       root_path: /Workspace/Shared/.bundle/${bundle.name}
     variables:
-      job_pause_status: 
+      job_pause_status: PAUSED
       job_performance_target: STANDARD
 
   prod:
