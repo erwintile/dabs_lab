@@ -1,2 +1,0 @@
-# Jobs to keep paused on prod
-Job 1
