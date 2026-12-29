@@ -1,7 +1,7 @@
 resources:
   jobs:
-    Job_3:
-      name: Job 3
+    job2:
+      name: Job 2
       tasks:
         - task_key: task1
           notebook_task:
@@ -10,10 +10,8 @@ resources:
       queue:
         enabled: true
       performance_target: ${var.job_performance_target}
-      trigger:
-        pause_status: ${var.job_pause_status}
-        periodic:
-          interval: 1
-          unit: DAYS
-
-            
+      triggers:
+        - pause_status: ${var.job_pause_status}
+          periodic:
+            interval: 1
+            unit: DAYS
