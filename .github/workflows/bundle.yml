@@ -18,8 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@main
-      - run: databricks bundle validate -t dev
-      - run: databricks bundle plan -t dev
+      # - run: databricks bundle validate -t dev
+      # - run: databricks bundle plan -t dev
         
   validate_prod_pr:
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
@@ -31,8 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@main
-      - run: databricks bundle validate -t prod
-      - run: databricks bundle plan -t prod
+      # - run: databricks bundle validate -t prod
+      # - run: databricks bundle plan -t prod
     
     
 

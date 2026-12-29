@@ -5,32 +5,32 @@ include:
   - resources/*.yml
   - targets/*.yml
 
-variables:
-  job_pause_status:
-    description: Trigger pause status for job-test
-  job_performance_target:
-    description: Trigger performance target
+# variables:
+#   job_pause_status:
+#     description: Trigger pause status for job-test
+#   job_performance_target:
+#     description: Trigger performance target
 
 
-targets:
-  dev:
-    mode: production
-    default: true
-    workspace:
-      host: https://adb-7405606071868680.0.azuredatabricks.net
-      root_path: /Workspace/Shared/.bundle/${bundle.name}
-    variables:
-      job_pause_status: PAUSED
-      job_performance_target: STANDARD
+# targets:
+#   dev:
+#     mode: production
+#     default: true
+#     workspace:
+#       host: https://adb-7405606071868680.0.azuredatabricks.net
+#       root_path: /Workspace/Shared/.bundle/${bundle.name}
+#     variables:
+#       job_pause_status: PAUSED
+#       job_performance_target: STANDARD
 
-  prod:
-    mode: production
-    workspace:
-      host: https://adb-7405616270532932.12.azuredatabricks.net/
-      root_path: /Workspace/Shared/.bundle/${bundle.name}
-    variables:
-      job_pause_status: UNPAUSED
-      job_performance_target: PERFORMANCE_OPTIMIZED
+#   prod:
+#     mode: production
+#     workspace:
+#       host: https://adb-7405616270532932.12.azuredatabricks.net/
+#       root_path: /Workspace/Shared/.bundle/${bundle.name}
+#     variables:
+#       job_pause_status: UNPAUSED
+#       job_performance_target: PERFORMANCE_OPTIMIZED
 
 
 
