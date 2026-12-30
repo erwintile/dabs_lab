@@ -61,8 +61,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@main
-      - run: databricks bundle deploy -t prod
-        # env:
-        #   DATABRICKS_HOST: https://adb-7405616270532932.12.azuredatabricks.net
-        # run: python scripts/pause_excluded_jobs.py  
+      - run: databricks bundle deploy -t prod  
       
