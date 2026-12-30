@@ -1,0 +1,12 @@
+resources:
+  jobs:
+    demojob:
+      name: "demojob"
+      tasks:
+        - task_key: call_demo1_nb
+          notebook_task:
+            notebook_path: /Workspace/Shared/.bundle/dab_orders_demo/files/src/demo1
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
